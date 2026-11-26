@@ -22,7 +22,8 @@ packages/
 *.nupkg
 
 # Vosk konuşma tanıma modelleri (büyük dosyalar; scripts/model-indir.ps1 ile indirilir)
-models/
+# Başındaki "/" yalnızca kök klasördeki models/ klasörünü dışlar (SpeechApp/Models kod klasörüdür).
+/models/
 *.zip
 
 # Test sırasında üretilen dosyalar
