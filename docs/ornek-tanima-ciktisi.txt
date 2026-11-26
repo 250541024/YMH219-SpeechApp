@@ -1,0 +1,10 @@
+﻿# Konuşmadan Metne - Tanınan Metin
+# Kaydedilme: 26.11.2026 16:48:58
+
+Bugün hava çok güzel. Yarın kütüphanede proje toplantısı yapacağız. Nesne tabanlı programlama dersinde sınıflar ve nesnel konusunu işledik ödevler otuz kasım'a kadar teslim edilecek.
+
+# Zaman damgalı sonuçlar
+------------------------------------------------------------
+[16:48:40] (Dosya) Bugün hava çok güzel.
+[16:48:40] (Dosya) Yarın kütüphanede proje toplantısı yapacağız.
+[16:48:47] (Dosya) Nesne tabanlı programlama dersinde sınıflar ve nesnel konusunu işledik ödevler otuz kasım'a kadar teslim edilecek.
