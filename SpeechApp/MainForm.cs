@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
 using SpeechApp.Models;
@@ -19,8 +20,13 @@ namespace SpeechApp
         private static readonly Color SpeakingColor = Color.FromArgb(37, 99, 235);
         private static readonly Color PausedColor = Color.FromArgb(217, 119, 6);
         private static readonly Color HighlightColor = Color.FromArgb(253, 224, 71);
+        private static readonly Color ListeningColor = Color.FromArgb(220, 38, 38);
+        private static readonly Color FileColor = Color.FromArgb(126, 34, 206);
+        private static readonly CultureInfo Turkish = CultureInfo.GetCultureInfo("tr-TR");
 
         private readonly ITextToSpeechService tts;
+        private readonly ISpeechToTextService stt = new VoskSpeechToTextService();
+        private bool recognizingFile;
 
         // Okunmakta olan metin ve vurgulanan kelime (kelime vurgulama için)
         private string spokenText;
@@ -47,6 +53,29 @@ namespace SpeechApp
             lblTtsCharCount.Text = "0 / " + WindowsTextToSpeechService.MaxTextLength;
             rtbTts.MaxLength = WindowsTextToSpeechService.MaxTextLength;
             UpdateTtsUi();
+
+            stt.PartialResult += Stt_PartialResult;
+            stt.FinalResult += Stt_FinalResult;
+            stt.LevelChanged += Stt_LevelChanged;
+            stt.ListeningChanged += Stt_ListeningChanged;
+            stt.ErrorOccurred += Stt_ErrorOccurred;
+            LoadMicrophones();
+            UpdateSttUi();
+        }
+
+        /// <summary>Pencere görününce varsayılan modeli yükle (birkaç saniye sürebilir).</summary>
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            string path = ModelLocator.FindDefaultModel();
+            if (path == null)
+            {
+                lblModelPath.Text = "Bulunamadı: \"scripts\\model-indir.ps1\" ile indirin veya \"Model Seç…\"";
+                lblModelPath.ForeColor = ListeningColor;
+                UpdateSttUi();
+                return;
+            }
+            LoadModel(path);
         }
 
         // ---------------------------------------------------------------
@@ -222,28 +251,258 @@ namespace SpeechApp
         }
 
         // ---------------------------------------------------------------
+        //  Sesten metne (Speech-to-Text)
+        // ---------------------------------------------------------------
+
+        private void LoadMicrophones()
+        {
+            cmbMic.Items.Clear();
+            try
+            {
+                foreach (MicrophoneInfo mic in stt.GetMicrophones())
+                    cmbMic.Items.Add(mic);
+            }
+            catch (Exception ex)
+            {
+                tsslStatus.Text = "Mikrofonlar listelenemedi: " + ex.Message;
+            }
+
+            if (cmbMic.Items.Count > 0)
+                cmbMic.SelectedIndex = 0;
+            else
+                tsslStatus.Text = "Mikrofon bulunamadı. Bir mikrofon bağlayıp \"Listeyi Yenile\"ye basın.";
+            UpdateSttUi();
+        }
+
+        private void LoadModel(string path)
+        {
+            Cursor = Cursors.WaitCursor;
+            lblModelPath.Text = "Yükleniyor…";
+            lblModelPath.Refresh();
+            try
+            {
+                stt.LoadModel(path);
+                lblModelPath.Text = System.IO.Path.GetFileName(path);
+                lblModelPath.ForeColor = Color.FromArgb(21, 128, 61);
+                tsslStatus.Text = "Konuşma tanıma modeli yüklendi: " + path;
+            }
+            catch (SpeechServiceException ex)
+            {
+                lblModelPath.Text = "Yüklenemedi";
+                lblModelPath.ForeColor = ListeningColor;
+                ShowError(ex.Message);
+            }
+            finally
+            {
+                Cursor = Cursors.Default;
+                UpdateSttUi();
+            }
+        }
+
+        private void BtnChooseModel_Click(object sender, EventArgs e)
+        {
+            using (var dialog = new FolderBrowserDialog())
+            {
+                dialog.Description = "Vosk model klasörünü seçin (ör. vosk-model-small-tr-0.3)";
+                dialog.UseDescriptionForTitle = true;
+                if (stt.ModelPath != null) dialog.SelectedPath = stt.ModelPath;
+                if (dialog.ShowDialog(this) == DialogResult.OK)
+                    LoadModel(dialog.SelectedPath);
+            }
+        }
+
+        private void BtnRefreshMic_Click(object sender, EventArgs e)
+        {
+            LoadMicrophones();
+        }
+
+        private void BtnListen_Click(object sender, EventArgs e)
+        {
+            if (!(cmbMic.SelectedItem is MicrophoneInfo mic))
+            {
+                ShowError("Mikrofon bulunamadı. Bir mikrofon bağlayın ve \"Listeyi Yenile\"ye basın.");
+                return;
+            }
+
+            try
+            {
+                stt.StartListening(mic.DeviceNumber);
+                lblPartial.Text = "Dinleniyor… konuşmaya başlayın.";
+                tsslStatus.Text = "Dinleniyor: " + mic.Name;
+            }
+            catch (SpeechServiceException ex)
+            {
+                ShowError(ex.Message);
+            }
+        }
+
+        private void BtnStopListen_Click(object sender, EventArgs e)
+        {
+            stt.StopListening();
+            tsslStatus.Text = "Dinleme durduruldu.";
+        }
+
+        private async void BtnFromFile_Click(object sender, EventArgs e)
+        {
+            string path;
+            using (var dialog = new OpenFileDialog())
+            {
+                dialog.Title = "Konuşma içeren bir WAV dosyası seçin";
+                dialog.Filter = "WAV ses dosyası (*.wav)|*.wav";
+                if (dialog.ShowDialog(this) != DialogResult.OK) return;
+                path = dialog.FileName;
+            }
+
+            recognizingFile = true;
+            UpdateSttUi();
+            lblPartial.Text = "Dosya tanınıyor: " + System.IO.Path.GetFileName(path);
+            try
+            {
+                IReadOnlyList<TranscriptEntry> results = await stt.RecognizeFileAsync(path);
+                lblPartial.Text = results.Count == 0
+                    ? "Dosyada tanınabilen bir konuşma bulunamadı."
+                    : "Dosya tanındı: " + results.Count + " ifade.";
+                tsslStatus.Text = "Dosyadan tanıma tamamlandı: " + System.IO.Path.GetFileName(path);
+            }
+            catch (SpeechServiceException ex)
+            {
+                lblPartial.Text = "Dosya tanınamadı.";
+                ShowError(ex.Message);
+            }
+            finally
+            {
+                recognizingFile = false;
+                UpdateSttUi();
+            }
+        }
+
+        private void BtnClearStt_Click(object sender, EventArgs e)
+        {
+            rtbStt.Clear();
+            lblPartial.Text = stt.IsListening ? "Dinleniyor… konuşmaya başlayın." : "";
+        }
+
+        private void Stt_PartialResult(object sender, PartialResultEventArgs e)
+        {
+            RunOnUi(() =>
+            {
+                if (e.Text.Length > 0)
+                    lblPartial.Text = "Ara sonuç: " + e.Text + " …";
+                else if (stt.IsListening)
+                    lblPartial.Text = "Dinleniyor… konuşmaya başlayın.";
+            });
+        }
+
+        private void Stt_FinalResult(object sender, TranscriptEventArgs e)
+        {
+            RunOnUi(() => AppendRecognized(e.Entry));
+        }
+
+        private void Stt_LevelChanged(object sender, AudioLevelEventArgs e)
+        {
+            RunOnUi(() => prgLevel.Value = (int)Math.Clamp(e.Level * 100, 0, 100));
+        }
+
+        private void Stt_ListeningChanged(object sender, EventArgs e)
+        {
+            RunOnUi(() =>
+            {
+                if (!stt.IsListening)
+                {
+                    prgLevel.Value = 0;
+                    lblPartial.Text = "Dinleme durdu.";
+                }
+                UpdateSttUi();
+            });
+        }
+
+        private void Stt_ErrorOccurred(object sender, SpeechErrorEventArgs e)
+        {
+            RunOnUi(() => ShowError(e.Message));
+        }
+
+        /// <summary>Tanınan ifadeyi cümle biçiminde (ilk harf büyük, sonunda nokta) metin alanına ekler.</summary>
+        private void AppendRecognized(TranscriptEntry entry)
+        {
+            string sentence = ToSentence(entry.Text);
+            if (sentence.Length == 0) return;
+
+            if (rtbStt.TextLength > 0 && !rtbStt.Text.EndsWith(" ") && !rtbStt.Text.EndsWith("\n"))
+                rtbStt.AppendText(" ");
+            rtbStt.AppendText(sentence);
+            rtbStt.SelectionStart = rtbStt.TextLength;
+            rtbStt.ScrollToCaret();
+        }
+
+        /// <summary>Vosk küçük harfli ve noktalamasız sonuç verir; okunabilirlik için cümleye çevrilir.</summary>
+        private static string ToSentence(string text)
+        {
+            text = text?.Trim() ?? "";
+            if (text.Length == 0) return text;
+            text = char.ToUpper(text[0], Turkish) + text.Substring(1);
+            return text.EndsWith(".") || text.EndsWith("?") || text.EndsWith("!") ? text : text + ".";
+        }
+
+        private void UpdateSttUi()
+        {
+            bool listening = stt.IsListening;
+            bool busy = listening || recognizingFile;
+
+            SetButtonState(btnListen, !busy && stt.IsModelLoaded && cmbMic.Items.Count > 0, ListeningColor);
+            btnStopListen.Enabled = listening;
+            btnFromFile.Enabled = !busy && stt.IsModelLoaded;
+            btnChooseModel.Enabled = !busy;
+            btnRefreshMic.Enabled = !busy;
+            cmbMic.Enabled = !busy;
+            UpdateActivityIndicator();
+        }
+
+        // ---------------------------------------------------------------
         //  Ortak arayüz yardımcıları
         // ---------------------------------------------------------------
 
-        /// <summary>Başlıktaki göstergede o an hangi işlemin aktif olduğunu gösterir.</summary>
+        /// <summary>
+        /// Başlıktaki göstergede o an hangi işlemin aktif olduğunu gösterir.
+        /// Dinleme ve okuma aynı anda sürüyorsa ikisi birlikte yazılır.
+        /// </summary>
         private void UpdateActivityIndicator()
         {
+            var parts = new List<string>();
+            Color color = IdleColor;
+
             TtsState state = tts?.State ?? TtsState.Idle;
             switch (state)
             {
                 case TtsState.Synthesizing:
-                    SetActivity("…  OKUMA HAZIRLANIYOR", SpeakingColor);
+                    parts.Add("…  OKUMA HAZIRLANIYOR");
+                    color = SpeakingColor;
                     break;
                 case TtsState.Speaking:
-                    SetActivity("▶  SESLİ OKUNUYOR", SpeakingColor);
+                    parts.Add("▶  SESLİ OKUNUYOR");
+                    color = SpeakingColor;
                     break;
                 case TtsState.Paused:
-                    SetActivity("❚❚  OKUMA DURAKLATILDI", PausedColor);
-                    break;
-                default:
-                    SetActivity("■  HAZIR", IdleColor);
+                    parts.Add("❚❚  OKUMA DURAKLATILDI");
+                    color = PausedColor;
                     break;
             }
+
+            if (recognizingFile)
+            {
+                parts.Insert(0, "…  DOSYA TANINIYOR");
+                color = FileColor;
+            }
+            else if (stt.IsListening)
+            {
+                parts.Insert(0, "●  DİNLENİYOR");
+                color = ListeningColor;
+            }
+
+            // İki işlem birden sürüyorsa göstergeye sığması için kısa adlar kullanılır
+            string text = parts.Count == 0 ? "■  HAZIR"
+                : parts.Count == 1 ? parts[0]
+                : "●  DİNLENİYOR + OKUNUYOR";
+            SetActivity(text, color);
         }
 
         private void SetActivity(string text, Color color)
@@ -290,6 +549,7 @@ namespace SpeechApp
         {
             tmrUi.Stop();
             tts?.Dispose();
+            stt.Dispose();
             base.OnFormClosed(e);
         }
     }

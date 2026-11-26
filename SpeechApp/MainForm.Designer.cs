@@ -39,11 +39,28 @@ namespace SpeechApp
             prgTts = new System.Windows.Forms.ProgressBar();
             lblTtsProgress = new System.Windows.Forms.Label();
             lblTtsCharCount = new System.Windows.Forms.Label();
+            grpStt = new System.Windows.Forms.GroupBox();
+            lblModel = new System.Windows.Forms.Label();
+            lblModelPath = new System.Windows.Forms.Label();
+            btnChooseModel = new System.Windows.Forms.Button();
+            lblMic = new System.Windows.Forms.Label();
+            cmbMic = new System.Windows.Forms.ComboBox();
+            btnRefreshMic = new System.Windows.Forms.Button();
+            btnListen = new System.Windows.Forms.Button();
+            btnStopListen = new System.Windows.Forms.Button();
+            btnFromFile = new System.Windows.Forms.Button();
+            lblLevel = new System.Windows.Forms.Label();
+            prgLevel = new System.Windows.Forms.ProgressBar();
+            lblPartial = new System.Windows.Forms.Label();
+            lblSttText = new System.Windows.Forms.Label();
+            rtbStt = new System.Windows.Forms.RichTextBox();
+            btnClearStt = new System.Windows.Forms.Button();
             statusStrip = new System.Windows.Forms.StatusStrip();
             tsslStatus = new System.Windows.Forms.ToolStripStatusLabel();
             tmrUi = new System.Windows.Forms.Timer(components);
             pnlHeader.SuspendLayout();
             grpTts.SuspendLayout();
+            grpStt.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)trkRate).BeginInit();
             ((System.ComponentModel.ISupportInitialize)trkVolume).BeginInit();
             statusStrip.SuspendLayout();
@@ -312,6 +329,198 @@ namespace SpeechApp
             lblTtsProgress.TabIndex = 14;
             lblTtsProgress.Text = "Okunacak metni yazın ve \"Oku\" düğmesine basın.";
             //
+            // grpStt
+            //
+            grpStt.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+            grpStt.Controls.Add(btnClearStt);
+            grpStt.Controls.Add(rtbStt);
+            grpStt.Controls.Add(lblSttText);
+            grpStt.Controls.Add(lblPartial);
+            grpStt.Controls.Add(prgLevel);
+            grpStt.Controls.Add(lblLevel);
+            grpStt.Controls.Add(btnFromFile);
+            grpStt.Controls.Add(btnStopListen);
+            grpStt.Controls.Add(btnListen);
+            grpStt.Controls.Add(btnRefreshMic);
+            grpStt.Controls.Add(cmbMic);
+            grpStt.Controls.Add(lblMic);
+            grpStt.Controls.Add(btnChooseModel);
+            grpStt.Controls.Add(lblModelPath);
+            grpStt.Controls.Add(lblModel);
+            grpStt.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold);
+            grpStt.Location = new System.Drawing.Point(552, 76);
+            grpStt.Name = "grpStt";
+            grpStt.Size = new System.Drawing.Size(536, 590);
+            grpStt.TabIndex = 2;
+            grpStt.TabStop = false;
+            grpStt.Text = "Sesten Metne (Speech-to-Text)";
+            //
+            // lblModel
+            //
+            lblModel.AutoSize = true;
+            lblModel.Font = new System.Drawing.Font("Segoe UI", 9F);
+            lblModel.Location = new System.Drawing.Point(12, 32);
+            lblModel.Name = "lblModel";
+            lblModel.Size = new System.Drawing.Size(44, 15);
+            lblModel.TabIndex = 0;
+            lblModel.Text = "Model:";
+            //
+            // lblModelPath
+            //
+            lblModelPath.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+            lblModelPath.AutoEllipsis = true;
+            lblModelPath.Font = new System.Drawing.Font("Segoe UI", 9F);
+            lblModelPath.ForeColor = System.Drawing.Color.FromArgb(71, 85, 105);
+            lblModelPath.Location = new System.Drawing.Point(80, 32);
+            lblModelPath.Name = "lblModelPath";
+            lblModelPath.Size = new System.Drawing.Size(326, 18);
+            lblModelPath.TabIndex = 1;
+            lblModelPath.Text = "Yüklenmedi";
+            //
+            // btnChooseModel
+            //
+            btnChooseModel.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+            btnChooseModel.Font = new System.Drawing.Font("Segoe UI", 9F);
+            btnChooseModel.Location = new System.Drawing.Point(412, 26);
+            btnChooseModel.Name = "btnChooseModel";
+            btnChooseModel.Size = new System.Drawing.Size(112, 28);
+            btnChooseModel.TabIndex = 2;
+            btnChooseModel.Text = "Model Seç…";
+            btnChooseModel.UseVisualStyleBackColor = true;
+            btnChooseModel.Click += BtnChooseModel_Click;
+            //
+            // lblMic
+            //
+            lblMic.AutoSize = true;
+            lblMic.Font = new System.Drawing.Font("Segoe UI", 9F);
+            lblMic.Location = new System.Drawing.Point(12, 68);
+            lblMic.Name = "lblMic";
+            lblMic.Size = new System.Drawing.Size(59, 15);
+            lblMic.TabIndex = 3;
+            lblMic.Text = "Mikrofon:";
+            //
+            // cmbMic
+            //
+            cmbMic.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+            cmbMic.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            cmbMic.Font = new System.Drawing.Font("Segoe UI", 9F);
+            cmbMic.Location = new System.Drawing.Point(80, 64);
+            cmbMic.Name = "cmbMic";
+            cmbMic.Size = new System.Drawing.Size(326, 23);
+            cmbMic.TabIndex = 4;
+            //
+            // btnRefreshMic
+            //
+            btnRefreshMic.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+            btnRefreshMic.Font = new System.Drawing.Font("Segoe UI", 9F);
+            btnRefreshMic.Location = new System.Drawing.Point(412, 62);
+            btnRefreshMic.Name = "btnRefreshMic";
+            btnRefreshMic.Size = new System.Drawing.Size(112, 28);
+            btnRefreshMic.TabIndex = 5;
+            btnRefreshMic.Text = "Listeyi Yenile";
+            btnRefreshMic.UseVisualStyleBackColor = true;
+            btnRefreshMic.Click += BtnRefreshMic_Click;
+            //
+            // btnListen
+            //
+            btnListen.BackColor = System.Drawing.Color.FromArgb(220, 38, 38);
+            btnListen.FlatAppearance.BorderSize = 0;
+            btnListen.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            btnListen.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold);
+            btnListen.ForeColor = System.Drawing.Color.White;
+            btnListen.Location = new System.Drawing.Point(12, 102);
+            btnListen.Name = "btnListen";
+            btnListen.Size = new System.Drawing.Size(176, 36);
+            btnListen.TabIndex = 6;
+            btnListen.Text = "●  Dinlemeye Başla";
+            btnListen.UseVisualStyleBackColor = false;
+            btnListen.Click += BtnListen_Click;
+            //
+            // btnStopListen
+            //
+            btnStopListen.Enabled = false;
+            btnStopListen.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            btnStopListen.Location = new System.Drawing.Point(194, 102);
+            btnStopListen.Name = "btnStopListen";
+            btnStopListen.Size = new System.Drawing.Size(120, 36);
+            btnStopListen.TabIndex = 7;
+            btnStopListen.Text = "■  Durdur";
+            btnStopListen.UseVisualStyleBackColor = true;
+            btnStopListen.Click += BtnStopListen_Click;
+            //
+            // btnFromFile
+            //
+            btnFromFile.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+            btnFromFile.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            btnFromFile.Location = new System.Drawing.Point(320, 102);
+            btnFromFile.Name = "btnFromFile";
+            btnFromFile.Size = new System.Drawing.Size(204, 36);
+            btnFromFile.TabIndex = 8;
+            btnFromFile.Text = "Dosyadan Tanı (.wav)…";
+            btnFromFile.UseVisualStyleBackColor = true;
+            btnFromFile.Click += BtnFromFile_Click;
+            //
+            // lblLevel
+            //
+            lblLevel.AutoSize = true;
+            lblLevel.Font = new System.Drawing.Font("Segoe UI", 9F);
+            lblLevel.Location = new System.Drawing.Point(12, 150);
+            lblLevel.Name = "lblLevel";
+            lblLevel.Size = new System.Drawing.Size(66, 15);
+            lblLevel.TabIndex = 9;
+            lblLevel.Text = "Ses düzeyi:";
+            //
+            // prgLevel
+            //
+            prgLevel.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+            prgLevel.Location = new System.Drawing.Point(90, 151);
+            prgLevel.Name = "prgLevel";
+            prgLevel.Size = new System.Drawing.Size(434, 14);
+            prgLevel.TabIndex = 10;
+            //
+            // lblPartial
+            //
+            lblPartial.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+            lblPartial.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Italic);
+            lblPartial.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
+            lblPartial.Location = new System.Drawing.Point(12, 174);
+            lblPartial.Name = "lblPartial";
+            lblPartial.Size = new System.Drawing.Size(512, 40);
+            lblPartial.TabIndex = 11;
+            lblPartial.Text = "Dinlemeye başladığınızda, konuşurken anlık sonuç burada görünür.";
+            //
+            // lblSttText
+            //
+            lblSttText.AutoSize = true;
+            lblSttText.Font = new System.Drawing.Font("Segoe UI", 9F);
+            lblSttText.Location = new System.Drawing.Point(12, 218);
+            lblSttText.Name = "lblSttText";
+            lblSttText.Size = new System.Drawing.Size(86, 15);
+            lblSttText.TabIndex = 12;
+            lblSttText.Text = "Tanınan metin:";
+            //
+            // rtbStt
+            //
+            rtbStt.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+            rtbStt.Font = new System.Drawing.Font("Segoe UI", 11.25F);
+            rtbStt.Location = new System.Drawing.Point(12, 238);
+            rtbStt.Name = "rtbStt";
+            rtbStt.Size = new System.Drawing.Size(512, 284);
+            rtbStt.TabIndex = 13;
+            rtbStt.Text = "";
+            //
+            // btnClearStt
+            //
+            btnClearStt.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right;
+            btnClearStt.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            btnClearStt.Location = new System.Drawing.Point(396, 534);
+            btnClearStt.Name = "btnClearStt";
+            btnClearStt.Size = new System.Drawing.Size(128, 36);
+            btnClearStt.TabIndex = 14;
+            btnClearStt.Text = "Temizle";
+            btnClearStt.UseVisualStyleBackColor = true;
+            btnClearStt.Click += BtnClearStt_Click;
+            //
             // statusStrip
             //
             statusStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { tsslStatus });
@@ -337,6 +546,7 @@ namespace SpeechApp
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             BackColor = System.Drawing.Color.FromArgb(241, 245, 249);
             ClientSize = new System.Drawing.Size(1100, 700);
+            Controls.Add(grpStt);
             Controls.Add(grpTts);
             Controls.Add(statusStrip);
             Controls.Add(pnlHeader);
@@ -349,6 +559,8 @@ namespace SpeechApp
             pnlHeader.PerformLayout();
             grpTts.ResumeLayout(false);
             grpTts.PerformLayout();
+            grpStt.ResumeLayout(false);
+            grpStt.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)trkRate).EndInit();
             ((System.ComponentModel.ISupportInitialize)trkVolume).EndInit();
             statusStrip.ResumeLayout(false);
@@ -380,6 +592,22 @@ namespace SpeechApp
         private System.Windows.Forms.ProgressBar prgTts;
         private System.Windows.Forms.Label lblTtsProgress;
         private System.Windows.Forms.Label lblTtsCharCount;
+        private System.Windows.Forms.GroupBox grpStt;
+        private System.Windows.Forms.Label lblModel;
+        private System.Windows.Forms.Label lblModelPath;
+        private System.Windows.Forms.Button btnChooseModel;
+        private System.Windows.Forms.Label lblMic;
+        private System.Windows.Forms.ComboBox cmbMic;
+        private System.Windows.Forms.Button btnRefreshMic;
+        private System.Windows.Forms.Button btnListen;
+        private System.Windows.Forms.Button btnStopListen;
+        private System.Windows.Forms.Button btnFromFile;
+        private System.Windows.Forms.Label lblLevel;
+        private System.Windows.Forms.ProgressBar prgLevel;
+        private System.Windows.Forms.Label lblPartial;
+        private System.Windows.Forms.Label lblSttText;
+        private System.Windows.Forms.RichTextBox rtbStt;
+        private System.Windows.Forms.Button btnClearStt;
         private System.Windows.Forms.StatusStrip statusStrip;
         private System.Windows.Forms.ToolStripStatusLabel tsslStatus;
         private System.Windows.Forms.Timer tmrUi;
