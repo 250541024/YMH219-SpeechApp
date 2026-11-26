@@ -26,6 +26,7 @@ namespace SpeechApp
 
         private readonly ITextToSpeechService tts;
         private readonly ISpeechToTextService stt = new VoskSpeechToTextService();
+        private readonly List<TranscriptEntry> transcript = new List<TranscriptEntry>();
         private bool recognizingFile;
 
         // Okunmakta olan metin ve vurgulanan kelime (kelime vurgulama için)
@@ -288,8 +289,16 @@ namespace SpeechApp
             }
             catch (SpeechServiceException ex)
             {
-                lblModelPath.Text = "Yüklenemedi";
-                lblModelPath.ForeColor = ListeningColor;
+                // Yeni model yüklenemezse önceki model (varsa) kullanılmaya devam eder
+                if (stt.IsModelLoaded)
+                {
+                    lblModelPath.Text = System.IO.Path.GetFileName(stt.ModelPath) + " (önceki model kullanılıyor)";
+                }
+                else
+                {
+                    lblModelPath.Text = "Yüklenemedi";
+                    lblModelPath.ForeColor = ListeningColor;
+                }
                 ShowError(ex.Message);
             }
             finally
@@ -379,7 +388,56 @@ namespace SpeechApp
         private void BtnClearStt_Click(object sender, EventArgs e)
         {
             rtbStt.Clear();
+            transcript.Clear();
+            lvTranscript.Items.Clear();
             lblPartial.Text = stt.IsListening ? "Dinleniyor… konuşmaya başlayın." : "";
+        }
+
+        /// <summary>Tanınan metni ve zaman damgalı listeyi .txt dosyasına kaydeder.</summary>
+        private void BtnSaveStt_Click(object sender, EventArgs e)
+        {
+            if (rtbStt.TextLength == 0 && transcript.Count == 0)
+            {
+                MessageBox.Show(this, "Kaydedilecek metin yok. Önce konuşma tanıma yapın.", "Bilgi",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            using (var dialog = new SaveFileDialog())
+            {
+                dialog.Title = "Tanınan metni kaydet";
+                dialog.Filter = "Metin dosyası (*.txt)|*.txt";
+                dialog.FileName = "SpeechText_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".txt";
+                dialog.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+                try
+                {
+                    TranscriptExporter.Save(dialog.FileName, rtbStt.Text, transcript);
+                    tsslStatus.Text = "Metin kaydedildi: " + dialog.FileName;
+                    MessageBox.Show(this, "Metin kaydedildi.\n\n" + dialog.FileName, "Kaydedildi",
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex) when (ex is System.IO.IOException || ex is UnauthorizedAccessException)
+                {
+                    ShowError("Dosya kaydedilemedi: " + ex.Message);
+                }
+            }
+        }
+
+        /// <summary>Tanınan metni sol taraftaki okuma alanına kopyalar (sesten metne → metinden sese).</summary>
+        private void BtnCopyToTts_Click(object sender, EventArgs e)
+        {
+            if (rtbStt.TextLength == 0)
+            {
+                MessageBox.Show(this, "Aktarılacak tanınmış metin yok.", "Bilgi",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            tts?.Stop();
+            rtbTts.Text = rtbStt.Text.Trim();
+            rtbTts.Focus();
+            tsslStatus.Text = "Tanınan metin okuma alanına aktarıldı. \"Oku\" ile dinleyebilirsiniz.";
         }
 
         private void Stt_PartialResult(object sender, PartialResultEventArgs e)
@@ -432,6 +490,15 @@ namespace SpeechApp
             rtbStt.AppendText(sentence);
             rtbStt.SelectionStart = rtbStt.TextLength;
             rtbStt.ScrollToCaret();
+
+            // Zaman damgalı listeye de ekle
+            var formatted = new TranscriptEntry(entry.Time, entry.Source, sentence);
+            transcript.Add(formatted);
+            var item = new ListViewItem(formatted.Time.ToString("HH:mm:ss"));
+            item.SubItems.Add(formatted.Source.ToString());
+            item.SubItems.Add(formatted.Text);
+            lvTranscript.Items.Add(item);
+            item.EnsureVisible();
         }
 
         /// <summary>Vosk küçük harfli ve noktalamasız sonuç verir; okunabilirlik için cümleye çevrilir.</summary>
@@ -541,7 +608,7 @@ namespace SpeechApp
 
         private void ShowError(string message)
         {
-            tsslStatus.Text = message;
+            tsslStatus.Text = message.Replace("\n", " "); // Durum çubuğu tek satırdır
             MessageBox.Show(this, message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 

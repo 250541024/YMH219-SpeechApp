@@ -55,6 +55,13 @@ namespace SpeechApp
             lblSttText = new System.Windows.Forms.Label();
             rtbStt = new System.Windows.Forms.RichTextBox();
             btnClearStt = new System.Windows.Forms.Button();
+            lblHistory = new System.Windows.Forms.Label();
+            lvTranscript = new System.Windows.Forms.ListView();
+            colTime = new System.Windows.Forms.ColumnHeader();
+            colSource = new System.Windows.Forms.ColumnHeader();
+            colText = new System.Windows.Forms.ColumnHeader();
+            btnSaveStt = new System.Windows.Forms.Button();
+            btnCopyToTts = new System.Windows.Forms.Button();
             statusStrip = new System.Windows.Forms.StatusStrip();
             tsslStatus = new System.Windows.Forms.ToolStripStatusLabel();
             tmrUi = new System.Windows.Forms.Timer(components);
@@ -332,6 +339,10 @@ namespace SpeechApp
             // grpStt
             //
             grpStt.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+            grpStt.Controls.Add(btnCopyToTts);
+            grpStt.Controls.Add(btnSaveStt);
+            grpStt.Controls.Add(lvTranscript);
+            grpStt.Controls.Add(lblHistory);
             grpStt.Controls.Add(btnClearStt);
             grpStt.Controls.Add(rtbStt);
             grpStt.Controls.Add(lblSttText);
@@ -501,11 +512,11 @@ namespace SpeechApp
             //
             // rtbStt
             //
-            rtbStt.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+            rtbStt.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
             rtbStt.Font = new System.Drawing.Font("Segoe UI", 11.25F);
             rtbStt.Location = new System.Drawing.Point(12, 238);
             rtbStt.Name = "rtbStt";
-            rtbStt.Size = new System.Drawing.Size(512, 284);
+            rtbStt.Size = new System.Drawing.Size(512, 136);
             rtbStt.TabIndex = 13;
             rtbStt.Text = "";
             //
@@ -520,6 +531,69 @@ namespace SpeechApp
             btnClearStt.Text = "Temizle";
             btnClearStt.UseVisualStyleBackColor = true;
             btnClearStt.Click += BtnClearStt_Click;
+            //
+            // lblHistory
+            //
+            lblHistory.AutoSize = true;
+            lblHistory.Font = new System.Drawing.Font("Segoe UI", 9F);
+            lblHistory.Location = new System.Drawing.Point(12, 382);
+            lblHistory.Name = "lblHistory";
+            lblHistory.Size = new System.Drawing.Size(140, 15);
+            lblHistory.TabIndex = 15;
+            lblHistory.Text = "Zaman damgalı sonuçlar:";
+            //
+            // lvTranscript
+            //
+            lvTranscript.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+            lvTranscript.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] { colTime, colSource, colText });
+            lvTranscript.Font = new System.Drawing.Font("Segoe UI", 9F);
+            lvTranscript.FullRowSelect = true;
+            lvTranscript.GridLines = true;
+            lvTranscript.Location = new System.Drawing.Point(12, 402);
+            lvTranscript.Name = "lvTranscript";
+            lvTranscript.Size = new System.Drawing.Size(512, 120);
+            lvTranscript.TabIndex = 16;
+            lvTranscript.UseCompatibleStateImageBehavior = false;
+            lvTranscript.View = System.Windows.Forms.View.Details;
+            //
+            // colTime
+            //
+            colTime.Text = "Saat";
+            colTime.Width = 70;
+            //
+            // colSource
+            //
+            colSource.Text = "Kaynak";
+            colSource.Width = 75;
+            //
+            // colText
+            //
+            colText.Text = "Tanınan ifade";
+            colText.Width = 340;
+            //
+            // btnSaveStt
+            //
+            btnSaveStt.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
+            btnSaveStt.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            btnSaveStt.Location = new System.Drawing.Point(12, 534);
+            btnSaveStt.Name = "btnSaveStt";
+            btnSaveStt.Size = new System.Drawing.Size(180, 36);
+            btnSaveStt.TabIndex = 17;
+            btnSaveStt.Text = "Metni Kaydet (.txt)…";
+            btnSaveStt.UseVisualStyleBackColor = true;
+            btnSaveStt.Click += BtnSaveStt_Click;
+            //
+            // btnCopyToTts
+            //
+            btnCopyToTts.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
+            btnCopyToTts.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            btnCopyToTts.Location = new System.Drawing.Point(198, 534);
+            btnCopyToTts.Name = "btnCopyToTts";
+            btnCopyToTts.Size = new System.Drawing.Size(190, 36);
+            btnCopyToTts.TabIndex = 18;
+            btnCopyToTts.Text = "◀  Okuma Alanına Aktar";
+            btnCopyToTts.UseVisualStyleBackColor = true;
+            btnCopyToTts.Click += BtnCopyToTts_Click;
             //
             // statusStrip
             //
@@ -608,6 +682,13 @@ namespace SpeechApp
         private System.Windows.Forms.Label lblSttText;
         private System.Windows.Forms.RichTextBox rtbStt;
         private System.Windows.Forms.Button btnClearStt;
+        private System.Windows.Forms.Label lblHistory;
+        private System.Windows.Forms.ListView lvTranscript;
+        private System.Windows.Forms.ColumnHeader colTime;
+        private System.Windows.Forms.ColumnHeader colSource;
+        private System.Windows.Forms.ColumnHeader colText;
+        private System.Windows.Forms.Button btnSaveStt;
+        private System.Windows.Forms.Button btnCopyToTts;
         private System.Windows.Forms.StatusStrip statusStrip;
         private System.Windows.Forms.ToolStripStatusLabel tsslStatus;
         private System.Windows.Forms.Timer tmrUi;
