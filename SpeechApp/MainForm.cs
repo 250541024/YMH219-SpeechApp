@@ -145,6 +145,36 @@ namespace SpeechApp
             rtbTts.Focus();
         }
 
+        /// <summary>Okunacak metni bir .txt dosyasından yükler (Türkçe ANSI dosyalar da doğru açılır).</summary>
+        private void LnkOpenText_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        {
+            using (var dialog = new OpenFileDialog())
+            {
+                dialog.Title = "Okunacak metin dosyasını seçin";
+                dialog.Filter = "Metin dosyası (*.txt)|*.txt";
+                if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+                try
+                {
+                    string text = TextFileReader.Read(dialog.FileName).Replace("\r\n", "\n");
+                    int max = WindowsTextToSpeechService.MaxTextLength;
+                    if (text.Length > max)
+                    {
+                        text = text.Substring(0, max);
+                        ShowWarning("Dosya " + max + " karakterden uzun olduğu için yalnızca ilk " + max + " karakter yüklendi.");
+                    }
+
+                    tts?.Stop();
+                    rtbTts.Text = text;
+                    tsslStatus.Text = "Metin yüklendi: " + System.IO.Path.GetFileName(dialog.FileName) + " (" + text.Length + " karakter)";
+                }
+                catch (SpeechServiceException ex)
+                {
+                    ShowError(ex.Message);
+                }
+            }
+        }
+
         private void TrkRate_ValueChanged(object sender, EventArgs e)
         {
             lblRateValue.Text = RateFromTrackBar().ToString("0.0") + "x";

@@ -39,6 +39,7 @@ namespace SpeechApp
             prgTts = new System.Windows.Forms.ProgressBar();
             lblTtsProgress = new System.Windows.Forms.Label();
             lblTtsCharCount = new System.Windows.Forms.Label();
+            lnkOpenText = new System.Windows.Forms.LinkLabel();
             grpStt = new System.Windows.Forms.GroupBox();
             lblModel = new System.Windows.Forms.Label();
             lblModelPath = new System.Windows.Forms.Label();
@@ -122,6 +123,7 @@ namespace SpeechApp
             // grpTts
             //
             grpTts.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
+            grpTts.Controls.Add(lnkOpenText);
             grpTts.Controls.Add(lblTtsCharCount);
             grpTts.Controls.Add(lblTtsProgress);
             grpTts.Controls.Add(prgTts);
@@ -168,6 +170,19 @@ namespace SpeechApp
             lblTtsCharCount.TabIndex = 15;
             lblTtsCharCount.Text = "0 / 5000";
             lblTtsCharCount.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            //
+            // lnkOpenText
+            //
+            lnkOpenText.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
+            lnkOpenText.AutoSize = true;
+            lnkOpenText.Font = new System.Drawing.Font("Segoe UI", 9F);
+            lnkOpenText.Location = new System.Drawing.Point(12, 331);
+            lnkOpenText.Name = "lnkOpenText";
+            lnkOpenText.Size = new System.Drawing.Size(150, 15);
+            lnkOpenText.TabIndex = 16;
+            lnkOpenText.TabStop = true;
+            lnkOpenText.Text = "Metin dosyası aç (.txt)…";
+            lnkOpenText.LinkClicked += LnkOpenText_LinkClicked;
             //
             // lblVoice
             //
@@ -666,6 +681,7 @@ namespace SpeechApp
         private System.Windows.Forms.ProgressBar prgTts;
         private System.Windows.Forms.Label lblTtsProgress;
         private System.Windows.Forms.Label lblTtsCharCount;
+        private System.Windows.Forms.LinkLabel lnkOpenText;
         private System.Windows.Forms.GroupBox grpStt;
         private System.Windows.Forms.Label lblModel;
         private System.Windows.Forms.Label lblModelPath;
