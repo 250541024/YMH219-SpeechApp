@@ -71,7 +71,7 @@ Uygulama açılınca modeli kendisi bulur ve yükler. Model başka bir yerdeyse 
 
 ### Metinden Sese
 
-1. Sol taraftaki kutuya metni yazın veya yapıştırın (en fazla 5000 karakter).
+1. Sol taraftaki kutuya metni yazın, yapıştırın veya **Metin dosyası aç (.txt)…** ile bir dosyadan yükleyin (en fazla 5000 karakter). Eski Not Defteri ile kaydedilmiş Türkçe (Windows-1254) dosyalar da doğru açılır.
 2. **Ses**, **Okuma hızı** (0,5x - 2,0x) ve **Ses düzeyi** ayarlarını seçin.
 3. **▶ Oku** ile okumayı başlatın. **❚❚ Duraklat** ile duraklatıp **▶ Devam Et** ile kaldığınız yerden sürdürün. **■ Durdur** okumayı bitirir, **Temizle** metni siler.
 
@@ -135,6 +135,7 @@ YMH219-SpeechApp/
         ├── VoskSpeechToTextService.cs  Vosk + NAudio mikrofon/dosya tanıma
         ├── ModelLocator.cs             Varsayılan model klasörünü bulur
         ├── TranscriptExporter.cs       .txt kaydı
+        ├── TextFileReader.cs           .txt yükleme (UTF-8 / Windows-1254 otomatik)
         ├── RecognitionEventArgs.cs     Olay argümanları
         ├── SpeechErrorEventArgs.cs
         └── SpeechServiceException.cs   Anlaşılır hata istisnası
