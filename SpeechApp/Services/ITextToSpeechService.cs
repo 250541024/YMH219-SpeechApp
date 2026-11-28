@@ -30,6 +30,12 @@ namespace SpeechApp.Services
         /// <summary>Metni seçilen ses ve hızla okumaya başlar. Önceki okuma durdurulur.</summary>
         Task SpeakAsync(string text, VoiceOption voice, double rate);
 
+        /// <summary>
+        /// Metni çalmadan sese dönüştürür ve WAV dosyası olarak kaydeder.
+        /// Devam eden bir okumayı etkilemez.
+        /// </summary>
+        Task SaveToWavAsync(string text, VoiceOption voice, double rate, string path);
+
         void Pause();
         void Resume();
         void Stop();

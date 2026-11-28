@@ -175,6 +175,49 @@ namespace SpeechApp
             }
         }
 
+        /// <summary>Metni seçili ses ve hızla .wav dosyasına kaydeder (sesli okumadan bağımsız).</summary>
+        private async void LnkSaveWav_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        {
+            if (tts == null) return;
+
+            string text = rtbTts.Text;
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                ShowWarning("Kaydedilecek metin boş. Önce metin kutusuna bir metin yazın.");
+                rtbTts.Focus();
+                return;
+            }
+
+            using (var dialog = new SaveFileDialog())
+            {
+                dialog.Title = "Sesi WAV dosyası olarak kaydet";
+                dialog.Filter = "WAV ses dosyası (*.wav)|*.wav";
+                dialog.FileName = "Okuma_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".wav";
+                dialog.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyMusic);
+                if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+                lnkSaveWav.Enabled = false; // Kayıt bitmeden ikinci kez basılmasın
+                tsslStatus.Text = "Ses dosyası hazırlanıyor…";
+                try
+                {
+                    await tts.SaveToWavAsync(text, cmbVoice.SelectedItem as VoiceOption, RateFromTrackBar(), dialog.FileName);
+                    tsslStatus.Text = "Ses dosyası kaydedildi: " + dialog.FileName;
+                }
+                catch (ArgumentException ex)
+                {
+                    ShowWarning(ex.Message);
+                }
+                catch (SpeechServiceException ex)
+                {
+                    ShowError(ex.Message);
+                }
+                finally
+                {
+                    lnkSaveWav.Enabled = true;
+                }
+            }
+        }
+
         private void TrkRate_ValueChanged(object sender, EventArgs e)
         {
             lblRateValue.Text = RateFromTrackBar().ToString("0.0") + "x";

@@ -70,7 +70,8 @@ namespace SpeechApp.Services
                 .ToList();
         }
 
-        public async Task SpeakAsync(string text, VoiceOption voice, double rate)
+        /// <summary>Okuma ve kaydetme için ortak metin/ses kontrolleri.</summary>
+        private static void ValidateText(string text)
         {
             if (string.IsNullOrWhiteSpace(text))
                 throw new ArgumentException("Okunacak metin boş. Önce metin kutusuna bir metin yazın.");
@@ -79,6 +80,52 @@ namespace SpeechApp.Services
             if (SpeechSynthesizer.AllVoices.Count == 0)
                 throw new SpeechServiceException("Bu bilgisayarda yüklü bir metin okuma sesi yok. " +
                     "Ayarlar > Saat ve dil > Konuşma bölümünden bir ses ekleyin.");
+        }
+
+        public async Task SaveToWavAsync(string text, VoiceOption voice, double rate, string path)
+        {
+            ValidateText(text);
+            if (string.IsNullOrWhiteSpace(path))
+                throw new ArgumentException("Kaydedilecek dosya yolu boş.");
+
+            byte[] wavData;
+            try
+            {
+                // Ayrı bir sentezleyici kullanılır: o sırada çalan bir okuma varsa onun ayarları değişmez
+                using (var saver = new SpeechSynthesizer())
+                {
+                    saver.Voice = SpeechSynthesizer.AllVoices.FirstOrDefault(v => v.Id == voice?.Id)
+                                  ?? SpeechSynthesizer.DefaultVoice;
+                    saver.Options.SpeakingRate = Math.Clamp(rate, 0.5, 6.0);
+
+                    using (SpeechSynthesisStream stream = await saver.SynthesizeTextToStreamAsync(text))
+                    using (Stream source = stream.AsStreamForRead())
+                    using (var buffer = new MemoryStream())
+                    {
+                        await source.CopyToAsync(buffer);
+                        wavData = buffer.ToArray();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new SpeechServiceException("Metin sese dönüştürülemedi: " + ex.Message, ex);
+            }
+
+            try
+            {
+                // Sentezleyicinin verdiği veri zaten başlığı olan bir WAV dosyasıdır
+                await File.WriteAllBytesAsync(path, wavData);
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                throw new SpeechServiceException("Ses dosyası kaydedilemedi: " + ex.Message, ex);
+            }
+        }
+
+        public async Task SpeakAsync(string text, VoiceOption voice, double rate)
+        {
+            ValidateText(text);
 
             Stop();
             int myId = ++operationId;

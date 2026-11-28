@@ -40,6 +40,7 @@ namespace SpeechApp
             lblTtsProgress = new System.Windows.Forms.Label();
             lblTtsCharCount = new System.Windows.Forms.Label();
             lnkOpenText = new System.Windows.Forms.LinkLabel();
+            lnkSaveWav = new System.Windows.Forms.LinkLabel();
             grpStt = new System.Windows.Forms.GroupBox();
             lblModel = new System.Windows.Forms.Label();
             lblModelPath = new System.Windows.Forms.Label();
@@ -123,6 +124,7 @@ namespace SpeechApp
             // grpTts
             //
             grpTts.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
+            grpTts.Controls.Add(lnkSaveWav);
             grpTts.Controls.Add(lnkOpenText);
             grpTts.Controls.Add(lblTtsCharCount);
             grpTts.Controls.Add(lblTtsProgress);
@@ -183,6 +185,19 @@ namespace SpeechApp
             lnkOpenText.TabStop = true;
             lnkOpenText.Text = "Metin dosyası aç (.txt)…";
             lnkOpenText.LinkClicked += LnkOpenText_LinkClicked;
+            //
+            // lnkSaveWav
+            //
+            lnkSaveWav.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
+            lnkSaveWav.AutoSize = true;
+            lnkSaveWav.Font = new System.Drawing.Font("Segoe UI", 9F);
+            lnkSaveWav.Location = new System.Drawing.Point(176, 331);
+            lnkSaveWav.Name = "lnkSaveWav";
+            lnkSaveWav.Size = new System.Drawing.Size(150, 15);
+            lnkSaveWav.TabIndex = 17;
+            lnkSaveWav.TabStop = true;
+            lnkSaveWav.Text = "Sesi .wav olarak kaydet…";
+            lnkSaveWav.LinkClicked += LnkSaveWav_LinkClicked;
             //
             // lblVoice
             //
@@ -682,6 +697,7 @@ namespace SpeechApp
         private System.Windows.Forms.Label lblTtsProgress;
         private System.Windows.Forms.Label lblTtsCharCount;
         private System.Windows.Forms.LinkLabel lnkOpenText;
+        private System.Windows.Forms.LinkLabel lnkSaveWav;
         private System.Windows.Forms.GroupBox grpStt;
         private System.Windows.Forms.Label lblModel;
         private System.Windows.Forms.Label lblModelPath;

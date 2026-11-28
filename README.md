@@ -74,6 +74,7 @@ Uygulama açılınca modeli kendisi bulur ve yükler. Model başka bir yerdeyse 
 1. Sol taraftaki kutuya metni yazın, yapıştırın veya **Metin dosyası aç (.txt)…** ile bir dosyadan yükleyin (en fazla 5000 karakter). Eski Not Defteri ile kaydedilmiş Türkçe (Windows-1254) dosyalar da doğru açılır.
 2. **Ses**, **Okuma hızı** (0,5x - 2,0x) ve **Ses düzeyi** ayarlarını seçin.
 3. **▶ Oku** ile okumayı başlatın. **❚❚ Duraklat** ile duraklatıp **▶ Devam Et** ile kaldığınız yerden sürdürün. **■ Durdur** okumayı bitirir, **Temizle** metni siler.
+4. **Sesi .wav olarak kaydet…** metni seçili ses ve hızla, çalmadan bir WAV dosyasına kaydeder.
 
 ### Sesten Metne
 
@@ -104,6 +105,7 @@ Uygulama açılınca modeli kendisi bulur ve yükler. Model başka bir yerdeyse 
 ### Ek özellikler
 
 - Okunan **kelimenin canlı vurgulanması** (WinRT kelime sınırı bilgisi + çalma konumu) ve ilerleme çubuğu
+- Okunan metni **WAV dosyası olarak kaydetme** (`SaveToWavAsync`). Ayrı bir sentezleyici kullanıldığı için o anda devam eden okuma etkilenmez.
 - **Desibel ölçekli mikrofon ses düzeyi göstergesi**
 - **WAV dosyasından tanıma:** mikrofon yokken de kullanılabilir. Stereo ve farklı örnekleme hızlı dosyalar otomatik 16 kHz mono'ya çevrilir.
 - Tanınan metin okunabilirlik için cümle biçimine getirilir: ilk harf büyük (Türkçe kurallarıyla), sonunda nokta.
