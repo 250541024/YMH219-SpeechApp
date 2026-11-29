@@ -51,7 +51,7 @@ namespace SpeechApp
                 lblTtsProgress.Text = ex.Message;
             }
 
-            lblTtsCharCount.Text = "0 / " + WindowsTextToSpeechService.MaxTextLength;
+            UpdateTtsCharCount();
             rtbTts.MaxLength = WindowsTextToSpeechService.MaxTextLength;
             UpdateTtsUi();
 
@@ -231,7 +231,14 @@ namespace SpeechApp
 
         private void RtbTts_TextChanged(object sender, EventArgs e)
         {
-            lblTtsCharCount.Text = rtbTts.TextLength + " / " + WindowsTextToSpeechService.MaxTextLength;
+            UpdateTtsCharCount();
+        }
+
+        /// <summary>Metin kutusunun altında kelime sayısını ve karakter sınırını gösterir.</summary>
+        private void UpdateTtsCharCount()
+        {
+            int words = rtbTts.Text.Split((char[])null, StringSplitOptions.RemoveEmptyEntries).Length;
+            lblTtsCharCount.Text = words + " kelime · " + rtbTts.TextLength + " / " + WindowsTextToSpeechService.MaxTextLength;
         }
 
         /// <summary>Hız çubuğu -5..+10 aralığındadır: 0,5x .. 2,0x (0 = normal hız).</summary>

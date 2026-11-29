@@ -166,11 +166,11 @@ namespace SpeechApp
             lblTtsCharCount.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right;
             lblTtsCharCount.Font = new System.Drawing.Font("Segoe UI", 9F);
             lblTtsCharCount.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
-            lblTtsCharCount.Location = new System.Drawing.Point(358, 330);
+            lblTtsCharCount.Location = new System.Drawing.Point(330, 330);
             lblTtsCharCount.Name = "lblTtsCharCount";
-            lblTtsCharCount.Size = new System.Drawing.Size(160, 18);
+            lblTtsCharCount.Size = new System.Drawing.Size(188, 18);
             lblTtsCharCount.TabIndex = 15;
-            lblTtsCharCount.Text = "0 / 5000";
+            lblTtsCharCount.Text = "0 kelime · 0 / 5000";
             lblTtsCharCount.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             //
             // lnkOpenText
