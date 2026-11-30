@@ -73,7 +73,7 @@ Uygulama açılınca modeli kendisi bulur ve yükler. Model başka bir yerdeyse 
 
 1. Sol taraftaki kutuya metni yazın, yapıştırın veya **Metin dosyası aç (.txt)…** ile bir dosyadan yükleyin (en fazla 5000 karakter). Eski Not Defteri ile kaydedilmiş Türkçe (Windows-1254) dosyalar da doğru açılır.
 2. **Ses**, **Okuma hızı** (0,5x - 2,0x) ve **Ses düzeyi** ayarlarını seçin.
-3. **▶ Oku** ile okumayı başlatın. **❚❚ Duraklat** ile duraklatıp **▶ Devam Et** ile kaldığınız yerden sürdürün. **■ Durdur** okumayı bitirir, **Temizle** metni siler.
+3. **▶ Oku** ile (veya metin kutusundayken **Ctrl+Enter** ile) okumayı başlatın. **❚❚ Duraklat** ile duraklatıp **▶ Devam Et** ile kaldığınız yerden sürdürün. **■ Durdur** okumayı bitirir, **Temizle** metni siler.
 4. **Sesi .wav olarak kaydet…** metni seçili ses ve hızla, çalmadan bir WAV dosyasına kaydeder.
 
 ### Sesten Metne

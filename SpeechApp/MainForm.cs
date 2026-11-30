@@ -53,6 +53,7 @@ namespace SpeechApp
 
             UpdateTtsCharCount();
             rtbTts.MaxLength = WindowsTextToSpeechService.MaxTextLength;
+            rtbTts.KeyDown += RtbTts_KeyDown;
             UpdateTtsUi();
 
             stt.PartialResult += Stt_PartialResult;
@@ -99,6 +100,17 @@ namespace SpeechApp
             // Türkçe ses varsa onu seç
             VoiceOption turkish = voices.FirstOrDefault(v => v.Language.StartsWith("tr", StringComparison.OrdinalIgnoreCase));
             cmbVoice.SelectedItem = turkish ?? voices[0];
+        }
+
+        /// <summary>Ctrl+Enter: metin kutusundan çıkmadan okumayı başlatır (Enter tek başına yeni satırdır).</summary>
+        private void RtbTts_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Control && e.KeyCode == Keys.Enter)
+            {
+                e.SuppressKeyPress = true; // Kutuya yeni satır eklenmesin
+                if (btnSpeak.Enabled)
+                    btnSpeak.PerformClick();
+            }
         }
 
         private async void BtnSpeak_Click(object sender, EventArgs e)

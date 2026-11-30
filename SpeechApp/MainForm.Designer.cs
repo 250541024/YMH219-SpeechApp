@@ -364,7 +364,7 @@ namespace SpeechApp
             lblTtsProgress.Name = "lblTtsProgress";
             lblTtsProgress.Size = new System.Drawing.Size(506, 30);
             lblTtsProgress.TabIndex = 14;
-            lblTtsProgress.Text = "Okunacak metni yazın ve \"Oku\" düğmesine basın.";
+            lblTtsProgress.Text = "Okunacak metni yazın ve \"Oku\" düğmesine (veya Ctrl+Enter) basın.";
             //
             // grpStt
             //
